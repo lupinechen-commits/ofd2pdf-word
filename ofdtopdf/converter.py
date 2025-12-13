@@ -1,3 +1,24 @@
+# 提前处理reportlab字体加载问题，确保在导入ofdparser之前执行
+print("🔧 初始化字体加载修复...")
+import reportlab.pdfbase.pdfmetrics as pdfmetrics
+import reportlab.pdfbase.ttfonts as ttfonts
+
+# 保存原始的registerFont方法
+original_registerFont = pdfmetrics.registerFont
+
+# 定义新的registerFont方法，忽略simsun.ttc错误
+def safe_registerFont(font):
+    if hasattr(font, 'name') and hasattr(font, 'filename'):
+        if font.name == '宋体' and font.filename == 'simsun.ttc':
+            print("⚠️  跳过宋体(simsun.ttc)字体注册，使用默认字体")
+            return
+    original_registerFont(font)
+
+# 替换方法
+pdfmetrics.registerFont = safe_registerFont
+print("✅ 字体加载修复已启用")
+
+# 现在导入其他模块
 import os
 import base64
 import tempfile
@@ -6,7 +27,11 @@ import zipfile
 import xml.etree.ElementTree as ET
 from io import BytesIO
 from typing import List, Tuple, Optional
+
+# 导入ofdparser
 from ofdparser import OfdParser
+OFDPARSER_AVAILABLE = True
+
 from reportlab.pdfgen import canvas
 from reportlab.lib.colors import Color, black
 from pypdf import PdfReader, PdfWriter
