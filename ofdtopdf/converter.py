@@ -6,41 +6,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 from io import BytesIO
 from typing import List, Tuple, Optional
-# 处理ofdparser导入时的字体问题
-try:
-    from ofdparser import OfdParser
-    OFDPARSER_AVAILABLE = True
-except Exception as e:
-    # 检查是否是字体相关错误
-    import sys
-    if "simsun.ttc" in str(e) or "TTFError" in str(type(e).__name__):
-        print("⚠️  字体文件simsun.ttc不存在，尝试使用备用方案...")
-        # 尝试临时替换reportlab的字体注册
-        import reportlab.pdfbase.pdfmetrics as pdfmetrics
-        import reportlab.pdfbase.ttfonts as ttfonts
-        
-        # 保存原始的registerFont方法
-        original_registerFont = pdfmetrics.registerFont
-        
-        # 定义新的registerFont方法，忽略simsun.ttc错误
-        def safe_registerFont(font):
-            if font.name == '宋体' and font.filename == 'simsun.ttc':
-                print("⚠️  跳过宋体(simsun.ttc)字体注册，使用默认字体")
-                return
-            original_registerFont(font)
-        
-        # 替换方法
-        pdfmetrics.registerFont = safe_registerFont
-        
-        # 重新导入ofdparser
-        from ofdparser import OfdParser
-        OFDPARSER_AVAILABLE = True
-        
-        # 恢复原始方法
-        pdfmetrics.registerFont = original_registerFont
-    else:
-        print(f"⚠️  导入ofdparser失败: {e}")
-        OFDPARSER_AVAILABLE = False
+from ofdparser import OfdParser
 from reportlab.pdfgen import canvas
 from reportlab.lib.colors import Color, black
 from pypdf import PdfReader, PdfWriter
